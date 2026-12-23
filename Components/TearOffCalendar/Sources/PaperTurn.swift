@@ -55,7 +55,7 @@ struct PaperTurn<Page: View>: View {
                 .overlay {
                     GeometryReader { proxy in
                         let fold = curl.fold(in: proxy.size)
-                        Rectangle().fill(fold.frontLighting)
+                        SheetOutline().fill(fold.frontLighting)
                     }
                     .allowsHitTesting(false)
                 }

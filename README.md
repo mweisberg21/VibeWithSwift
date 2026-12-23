@@ -10,7 +10,7 @@ In Xcode, choose **File → Add Package Dependencies** and enter the package URL
 https://github.com/mweisberg21/VibeWithSwift.git
 ```
 
-Choose version **0.3.0** and add the product you need to your app target. Each component works independently.
+Choose version **0.3.1** and add the product you need to your app target. Each component works independently.
 
 ## Components
 
