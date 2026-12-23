@@ -10,7 +10,7 @@ In Xcode, choose **File → Add Package Dependencies** and enter the package URL
 https://github.com/mweisberg21/VibeWithSwift.git
 ```
 
-Choose version **0.2.0** and add the product you need to your app target. Each component works independently.
+Choose version **0.2.1** and add the product you need to your app target. Each component works independently.
 
 ## Components
 
@@ -20,7 +20,7 @@ Select a component to see the interaction or a product to open its SwiftUI examp
 | --- | --- | --- |
 | [Slider with animated ticks](https://vibewithswift.com/components/wave-slider/) | [`WaveSlider`](Components/WaveSlider/Example.swift) | Drag to adjust a value. The ticks rise under your finger and settle on the nearest step. |
 | [Interactive bar chart](https://vibewithswift.com/components/cascade-chart/) | [`CascadeChart`](Components/CascadeChart/Example.swift) | Tap a bar or drag across the chart to read each value. |
-| [Floating tab bar](https://vibewithswift.com/components/floating-tabs/) | [`FloatingTabs`](Components/FloatingTabs/Example.swift) | Select an icon to reveal its label while the other tabs stay compact. |
+| [Floating tab bar](https://vibewithswift.com/components/floating-tabs/) | [`FloatingTabs`](Components/FloatingTabs/Example.swift) | The selected tab expands to show its label. Uses native Liquid Glass on iOS 26 and later. |
 | [Progress ring beyond 100%](https://vibewithswift.com/components/overflow-ring/) | [`OverflowRing`](Components/OverflowRing/Example.swift) | Show how far a value exceeds its goal with a second arc over the full ring. |
 | [Expandable badge sheet](https://vibewithswift.com/components/badge-sheet/) | [`BadgeSheet`](Components/BadgeSheet/Example.swift) | Tap a badge to open a bottom sheet. Drag down to return the badge to its button. |
 | [Dynamic Island pull-to-refresh](https://vibewithswift.com/components/island-refresh/) | [`IslandRefresh`](Components/IslandRefresh/Example.swift) | Pull down to stretch a drop from the Dynamic Island. Release to refresh a list or scroll view. |

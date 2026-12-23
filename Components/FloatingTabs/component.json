@@ -2,10 +2,11 @@
   "slug": "floating-tabs",
   "title": "Floating tab bar",
   "product": "FloatingTabs",
-  "description": "Select an icon to reveal its label while the other tabs stay compact.",
+  "description": "Press a tab to see Liquid Glass expand under your finger. The selected tab opens to show its label.",
   "compatibility": [
+    "Native Liquid Glass requires iOS or iPadOS 26 or later and a build with Xcode 26 or later. Earlier systems and Xcode 16 builds use the original material style.",
     "Narrow layouts scroll horizontally. Accessibility text sizes show every label.",
-    "Reduce Motion removes the sliding transition. Reduce Transparency makes the buttons opaque."
+    "Reduce Motion switches tabs immediately. Reduce Transparency makes the buttons opaque."
   ],
-  "integration": "Place FloatingTabs in the bottom safe-area inset of the content. Give each tab a unique stable ID, title and SF Symbol. Bind selection to the app’s current mode and keep navigation in the app. Check that taps and programmatic changes both update the label and content."
+  "integration": "Place FloatingTabs in a bottom safe-area inset over the content. The component applies its own glass and handles earlier systems. Give each tab a unique stable ID, title and SF Symbol. Bind selection to the app’s current mode and keep navigation in the app. Check that taps and programmatic changes update both the label and content. On iOS 26 or later, hold a tab to check the glass response and try Reduce Transparency to check the opaque buttons."
 }
