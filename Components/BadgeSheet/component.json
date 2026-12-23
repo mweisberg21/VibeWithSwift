@@ -1,0 +1,11 @@
+{
+  "slug": "badge-sheet",
+  "title": "Expandable badge sheet",
+  "product": "BadgeSheet",
+  "description": "Tap a badge to open a bottom sheet. Drag down to return the badge to its button.",
+  "compatibility": [
+    "The sheet covers its container. Its content scrolls when space is limited.",
+    "Reduce Motion opens the sheet immediately. Reduce Transparency uses an opaque background."
+  ],
+  "integration": "Wrap the presenting screen in BadgeSheet. Place the supplied badge once inside the button that sets the presentation binding. Provide a scalable badge image and the detail content. Check that a short pull springs back and a longer pull dismisses the sheet and resets the binding."
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "overflow-ring",
+  "title": "Progress ring beyond 100%",
+  "product": "OverflowRing",
+  "description": "Show how far a value exceeds its goal with a second arc over the full ring.",
+  "compatibility": [
+    "Negative or nonfinite values draw an empty track. Reduce Motion updates the ring immediately."
+  ],
+  "integration": "Pass the ratio of the current value to a positive goal into OverflowRing. Use 1 for 100% and keep values above 1. Supply a compact center label and a descriptive accessibility label. Move from 84% to 124% and back. Check the overlap and the full percentage with VoiceOver."
+}

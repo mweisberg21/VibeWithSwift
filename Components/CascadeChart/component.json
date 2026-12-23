@@ -1,0 +1,11 @@
+{
+  "slug": "cascade-chart",
+  "title": "Interactive bar chart",
+  "product": "CascadeChart",
+  "description": "Tap a bar or drag across the chart to read each value.",
+  "compatibility": [
+    "Use a short series of nonnegative values. A missing value leaves a gap.",
+    "At accessibility text sizes the bars become a list of buttons. Reduce Motion shows the bars immediately."
+  ],
+  "integration": "Build a CascadeBar for each observation and bind CascadeChart to the selected array index. Keep the index valid when replacing the data. Use the selection to update a readout. Scrub across the chart and check that missing observations stay unselected."
+}

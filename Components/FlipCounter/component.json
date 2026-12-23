@@ -1,0 +1,10 @@
+{
+  "slug": "flip-counter",
+  "title": "Rolling digit counter",
+  "product": "FlipCounter",
+  "description": "Roll only the digits that change as a count goes up or down.",
+  "compatibility": [
+    "The counter displays ungrouped Western digits and treats negative counts as zero. Reduce Motion updates the number immediately."
+  ],
+  "integration": "Pass the app’s integer count to FlipCounter and apply a font to the view. Leave enough width for the largest count. Keep increment rules and storage in the app. Change 19 to 20, then 21 and back. Check that unchanged digits stay in place and that VoiceOver reads the full count."
+}

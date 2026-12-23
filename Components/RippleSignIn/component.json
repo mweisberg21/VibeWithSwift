@@ -1,0 +1,11 @@
+{
+  "slug": "ripple-sign-in",
+  "title": "Animated sign-in screen",
+  "product": "RippleSignIn",
+  "description": "Place your logo over expanding rings of light and add your own sign-in buttons.",
+  "compatibility": [
+    "This full-screen layout uses a dark color scheme and scrolls in short windows.",
+    "The rings pause in the background. Reduce Motion shows a still background and reveals the buttons immediately."
+  ],
+  "integration": "Present RippleSignIn as a full screen. Put the logo and title in the first closure and the app’s sign-in buttons in actions. Connect those buttons to the existing authentication flow. Keep credentials, errors and navigation in the app. Verify that each tap fires one action and that all buttons remain reachable in landscape."
+}

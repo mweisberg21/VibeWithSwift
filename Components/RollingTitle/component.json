@@ -1,0 +1,10 @@
+{
+  "slug": "rolling-title",
+  "title": "Letter-by-letter title transition",
+  "product": "RollingTitle",
+  "description": "Change a heading one letter at a time and reverse the animation when going back.",
+  "compatibility": [
+    "The letter animation requires iOS 18 or later. Earlier systems crossfade. Reduce Motion replaces the title immediately."
+  ],
+  "integration": "Use RollingTitle for a short heading that changes in place. Pass localized text and set reverse when moving backward. Apply the app’s font and alignment and allow room for the tallest title. Switch directions quickly and check that the final title matches the selected page and reads as one heading."
+}

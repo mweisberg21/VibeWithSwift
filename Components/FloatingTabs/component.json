@@ -1,0 +1,11 @@
+{
+  "slug": "floating-tabs",
+  "title": "Floating tab bar",
+  "product": "FloatingTabs",
+  "description": "Select an icon to reveal its label while the other tabs stay compact.",
+  "compatibility": [
+    "Narrow layouts scroll horizontally. Accessibility text sizes show every label.",
+    "Reduce Motion removes the sliding transition. Reduce Transparency makes the buttons opaque."
+  ],
+  "integration": "Place FloatingTabs in the bottom safe-area inset of the content. Give each tab a unique stable ID, title and SF Symbol. Bind selection to the app’s current mode and keep navigation in the app. Check that taps and programmatic changes both update the label and content."
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "wave-slider",
+  "title": "Slider with animated ticks",
+  "product": "WaveSlider",
+  "description": "Drag to adjust a value. The ticks rise under your finger and settle on the nearest step.",
+  "compatibility": [
+    "Set the step to zero for continuous adjustment. Both ends of the range are reachable.",
+    "Reduce Motion removes the spring. VoiceOver supports increment and decrement."
+  ],
+  "integration": "Bind WaveSlider to the setting’s Double value. Supply a finite range, a step measured from the lower bound and an accessibility label with the units. Format and save the value in the app. Drag in both directions and check the readout at each endpoint."
+}

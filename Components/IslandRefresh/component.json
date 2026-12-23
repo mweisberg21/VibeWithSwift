@@ -1,8 +1,8 @@
 {
   "slug": "island-refresh",
-  "title": "Island Refresh",
+  "title": "Dynamic Island pull-to-refresh",
   "product": "IslandRefresh",
-  "description": "Pull down to stretch a drop from the Dynamic Island and release to refresh a SwiftUI list or scroll view.",
+  "description": "Pull down to stretch a drop from the Dynamic Island. Release to refresh a list or scroll view.",
   "compatibility": [
     "The animation requires iOS or iPadOS 18 or later. It stretches from the Dynamic Island on supported iPhones and from the top edge on iPad and iPhone Duo.",
     "Older systems, unsupported layouts, VoiceOver and Reduce Motion use the standard refresh control."

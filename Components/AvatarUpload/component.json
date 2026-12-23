@@ -1,0 +1,10 @@
+{
+  "slug": "avatar-upload",
+  "title": "Profile photo upload progress",
+  "product": "AvatarUpload",
+  "description": "Show the new photo immediately and draw upload progress around its edge.",
+  "compatibility": [
+    "Pass a fraction from 0 to 1 to show progress or nil to hide it. Reduce Motion swaps the image without a spring."
+  ],
+  "integration": "Use AvatarUpload for the circular preview. Change its ID when the picture changes. The app owns the picker, transfer and error handling. Replace the simulated progress with your upload progress. Keep the saved picture until success. Cancel a transfer and verify that the previous picture returns and the ring clears."
+}
