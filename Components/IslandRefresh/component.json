@@ -1,0 +1,11 @@
+{
+  "slug": "island-refresh",
+  "title": "Island Refresh",
+  "product": "IslandRefresh",
+  "description": "Pull down to stretch a drop from the Dynamic Island and release to refresh a SwiftUI list or scroll view.",
+  "compatibility": [
+    "The animation requires iOS or iPadOS 18 or later. It stretches from the Dynamic Island on supported iPhones and from the top edge on iPad and iPhone Duo.",
+    "Older systems, unsupported layouts, VoiceOver and Reduce Motion use the standard refresh control."
+  ],
+  "integration": "Add pull-to-refresh to the existing SwiftUI screen. Attach .islandRefreshable directly to the vertical ScrollView or List, replacing .refreshable. Await the existing reload operation in the closure. Handle cancellation and errors and preserve existing content on failure. Avoid starting a separate Task inside the closure. Build the app and verify that a short pull cancels and a full pull reloads once."
+}
