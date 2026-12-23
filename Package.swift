@@ -14,7 +14,8 @@ let package = Package(
         .library(name: "RollingTitle", targets: ["RollingTitle"]),
         .library(name: "AvatarUpload", targets: ["AvatarUpload"]),
         .library(name: "FlipCounter", targets: ["FlipCounter"]),
-        .library(name: "FloatingTabs", targets: ["FloatingTabs"])
+        .library(name: "FloatingTabs", targets: ["FloatingTabs"]),
+        .library(name: "TearOffCalendar", targets: ["TearOffCalendar"])
     ],
     targets: [
         .target(name: "IslandRefresh", path: "Components/IslandRefresh/Sources"),
@@ -26,6 +27,7 @@ let package = Package(
         .target(name: "RollingTitle", path: "Components/RollingTitle/Sources"),
         .target(name: "AvatarUpload", path: "Components/AvatarUpload/Sources"),
         .target(name: "FlipCounter", path: "Components/FlipCounter/Sources"),
-        .target(name: "FloatingTabs", path: "Components/FloatingTabs/Sources")
+        .target(name: "FloatingTabs", path: "Components/FloatingTabs/Sources"),
+        .target(name: "TearOffCalendar", path: "Components/TearOffCalendar/Sources")
     ]
 )

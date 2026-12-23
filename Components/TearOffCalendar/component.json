@@ -1,0 +1,12 @@
+{
+  "slug": "tear-off-calendar",
+  "title": "Tear-off calendar",
+  "product": "TearOffCalendar",
+  "description": "Lift the corner to peek at next month. Pull farther to turn the page, or let go early to keep your place.",
+  "compatibility": [
+    "The calendar follows the app’s locale, first weekday and time zone. Allow about 332 points of width and use a scroll view in short windows.",
+    "VoiceOver announces the full date, selection and today’s date. Both month arrows work without dragging.",
+    "With Reduce Motion enabled, the month changes immediately without the page curl."
+  ],
+  "integration": "Place TearOffCalendar(selection: $day) in the SwiftUI screen. Keep the selected Date in the app. A tap writes the local start of that day. Pass a separate month binding if an agenda needs to follow the visible page. To mark a day, return a resizable image with an accessibility label from the optional closure. Return nil for an ordinary number. Use the app’s own data and images. Keep the corner clear of clipping. Verify that tapping a badge selects the day, a short pull cancels, and a full turn followed by the back arrow restores the selected day."
+}
