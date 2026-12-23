@@ -10,11 +10,11 @@ In Xcode, choose **File → Add Package Dependencies** and enter the package URL
 https://github.com/mweisberg21/VibeWithSwift.git
 ```
 
-Choose version 0.1.0 and add the **IslandRefresh** product to your app target.
+Choose version 0.1.1 and add the **IslandRefresh** product to your app target.
 
 ## Island Refresh
 
-Pull down on a vertical scroll view to stretch a drop from the Dynamic Island. Release after the eight spokes fill to refresh. A short pull or moving back under the threshold cancels the gesture.
+Pull down on a vertical scroll view to stretch a drop from the Dynamic Island. The connection starts wide and narrows as you pull farther. Release after the eight spokes fill to refresh. A short pull or moving back under the threshold cancels the gesture.
 
 ```swift
 import SwiftUI

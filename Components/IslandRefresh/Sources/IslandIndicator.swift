@@ -243,20 +243,15 @@ private struct DropOutline {
         let sideY = max(centerY, 12 * emergence)
         let slope = 1 - emergence
 
-        // iOS can draw a Live Activity border over the first two points
-        // without changing the safe area. Pinch the neck inside that band
-        // as the drop emerges and reaches the trigger (~28 pt below the lip).
-        let taper = origin == .topEdge ? 0 : ease(centerY / 28)
-        let halfWidth: CGFloat = switch origin {
+        // Keep the lip wide. Stretch narrows the waist as the drop moves
+        // away, and only the release animation can pinch it closed.
+        let shoulder: CGFloat = switch origin {
         case .island: 41
         case .narrowIsland: 30
         case .topEdge: 52
         }
-        let shoulder = halfWidth + (16 - halfWidth) * taper
-        let radius = side + 14 * slope
-        let waist = (radius + (2.5 - radius) * taper) * (1 - pow(stretch, 1.5)) * connection
-        let depth = max(sideY * 0.32, (centerY - 24) / 2)
-        let waistY = depth + (2 - depth) * taper
+        let waist = (side + 14 * slope) * (1 - pow(stretch, 1.5)) * connection
+        let waistY = max(sideY * 0.32, (centerY - 24) / 2)
         let cap = waistY * (1 - separation)
         let tip = waistY + (centerY - 24 - waistY) * separation
 
