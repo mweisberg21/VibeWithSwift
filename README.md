@@ -10,7 +10,7 @@ In Xcode, choose **File → Add Package Dependencies** and enter the package URL
 https://github.com/mweisberg21/VibeWithSwift.git
 ```
 
-Choose version **0.4.0** and add the product you need to your app target. Each component works independently.
+Choose version **0.4.1** and add the product you need to your app target. Each component works independently.
 
 ## Components
 
@@ -18,7 +18,7 @@ Select a component to see the interaction or a product to open its SwiftUI examp
 
 | Component | Product and example | Interaction |
 | --- | --- | --- |
-| [Keyboard Dock](https://vibewithswift.com/components/keyboard-dock/) | [`KeyboardDock`](Components/KeyboardDock/Example.swift) | Swap the keyboard for a camera or custom panel and attach several items to a draft. |
+| [Keyboard Dock](https://vibewithswift.com/components/keyboard-dock/) | [`KeyboardDock`](Components/KeyboardDock/Example.swift) | Float a camera over the composer, swap the keyboard for a picker and attach multiple items. |
 | [Tear-off calendar](https://vibewithswift.com/components/tear-off-calendar/) | [`TearOffCalendar`](Components/TearOffCalendar/Example.swift) | Peel the corner to preview the next month. Tap a date or its marker to select it. |
 | [Slider with animated ticks](https://vibewithswift.com/components/wave-slider/) | [`WaveSlider`](Components/WaveSlider/Example.swift) | Drag to adjust a value. The ticks rise under your finger and settle on the nearest step. |
 | [Interactive bar chart](https://vibewithswift.com/components/cascade-chart/) | [`CascadeChart`](Components/CascadeChart/Example.swift) | Tap a bar or drag across the chart to read each value. |
@@ -63,7 +63,9 @@ struct QuickReplies: View {
 }
 ```
 
-The [attachment example](Components/KeyboardDock/Example.swift) combines a glass menu, instrument stickers and camera capture. Provide `NSCameraUsageDescription` in Info.plist for the camera. With no camera access, the button offers the system photo picker. The custom panel can contain any SwiftUI view, including your own photo grid.
+The [attachment example](Components/KeyboardDock/Example.swift) combines a glass menu, instrument stickers and camera capture. The camera floats over the composer and fits the full preview at the active lens’s aspect ratio. Tap outside the card or pull the handle down to return to the draft. Photos, stickers and other custom panels still take the keyboard’s place.
+
+Provide `NSCameraUsageDescription` in Info.plist for the camera. With no camera access, the button offers the system photo picker. The custom panel can contain any SwiftUI view, including your own photo grid.
 
 Share one `KeyboardAttachmentSelection` across panels and give the same item a stable ID in every album. Pass `limit:` for a maximum or omit it for unlimited picks. Send `items` in selection order, then call `removeAll()` when sending succeeds. Your app owns the data and the send action.
 

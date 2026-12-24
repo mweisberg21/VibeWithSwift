@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 public extension View {
-    /// Reserves the keyboard’s place for a KeyboardCameraButton on this screen.
+    /// Presents a floating camera over this screen from a KeyboardCameraButton.
     /// Pass the same focus binding as the text field. If you also have a custom
     /// panel, use the overload with isPresented instead of stacking both.
     func keyboardDock(focused: FocusState<Bool>.Binding) -> some View {
@@ -33,6 +33,7 @@ private struct Dock<Panel: View>: ViewModifier {
     let panel: Panel
 
     @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.layoutDirection) private var direction
     @Environment(\.scenePhase) private var phase
     @State private var measurement: Measurement?
     @State private var returning = false
@@ -40,7 +41,6 @@ private struct Dock<Panel: View>: ViewModifier {
     @State private var restorePanel = false
     @State private var restoreTyping = false
 
-    private var presented: Bool { isPresented || camera != nil }
     @GestureState(reset: { _, transaction in
         if !UIAccessibility.isReduceMotionEnabled {
             transaction.animation = .spring(response: 0.32, dampingFraction: 0.85)
@@ -65,7 +65,7 @@ private struct Dock<Panel: View>: ViewModifier {
                 let current = Measurement(size: full.size, overlap: overlap)
                 let height = panelHeight(in: full.size, keyboard: overlap)
                 let inset = full.safeAreaInsets.bottom
-                let held = presented || returning
+                let held = isPresented || returning
 
                 content
                     .environment(\.presentKeyboardCamera, showCamera)
@@ -74,10 +74,14 @@ private struct Dock<Panel: View>: ViewModifier {
                     .overlay(alignment: .bottom) {
                         if held {
                             tray(height: height + inset)
-                                .frame(maxWidth: camera == nil ? .infinity : max(320, (height + inset) * 2))
-                                .padding(cameraMargins(in: full))
                                 .offset(y: inset + pull)
                                 .transition(reduced ? .opacity : .move(edge: .bottom))
+                        }
+                        if let request = camera {
+                            cameraOverlay(request, in: full)
+                                .frame(height: full.size.height + inset)
+                                .offset(y: inset)
+                                .transition(reduced ? .opacity : .scale(scale: 0.6, anchor: .bottomLeading).combined(with: .opacity))
                         }
                     }
                     .animation(motion, value: held)
@@ -97,12 +101,13 @@ private struct Dock<Panel: View>: ViewModifier {
             }
         }
         .onChange(of: focused) { editing in
-            if editing && presented {
+            if editing && camera != nil {
+                camera = nil
+            } else if editing && isPresented {
                 // Leave the tray underneath the incoming keys until they cover it.
                 returning = true
                 isPresented = false
             } else if !editing {
-                if returning { camera = nil }
                 returning = false
             }
         }
@@ -112,7 +117,6 @@ private struct Dock<Panel: View>: ViewModifier {
             // animation. Keep the panel behind the rising keys for the handoff.
             // A hardware keyboard may never change the safe area.
             do { try await Task.sleep(nanoseconds: reduced ? 0 : 260_000_000) } catch { return }
-            camera = nil
             returning = false
         }
         .onChange(of: phase) { if $0 == .background { camera = nil } }
@@ -124,7 +128,7 @@ private struct Dock<Panel: View>: ViewModifier {
     }
 
     private func showCamera(_ request: CameraRequest) {
-        if camera == nil || returning {
+        if camera == nil {
             restoreTyping = focused
             restorePanel = isPresented
         }
@@ -140,16 +144,59 @@ private struct Dock<Panel: View>: ViewModifier {
         returning = false
     }
 
+    private func cameraOverlay(_ request: CameraRequest, in proxy: GeometryProxy) -> some View {
+        ZStack {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { cancelCamera() }
+                .accessibilityHidden(true)
+            CameraCard(request: request, back: {
+                cancelCamera()
+                request.back()
+            }, choosePhoto: {
+                dismissPanel()
+                request.choosePhoto()
+            }, captured: { image in
+                guard camera?.id == request.id else { return }
+                dismissPanel()
+                focused = restoreTyping
+                request.onCapture(image)
+            }, handle: { height in
+                dragHandle(height: height)
+            })
+            .id(request.id)
+            .padding(cameraMargins(in: proxy))
+            .offset(y: pull)
+            .accessibilityAction(.escape) { cancelCamera() }
+        }
+    }
+
+    private func cancelCamera() {
+        dismissPanel()
+        isPresented = restorePanel
+        focused = restoreTyping
+    }
+
     private func cameraMargins(in proxy: GeometryProxy) -> EdgeInsets {
         var margins = EdgeInsets()
-        // A host may already place the composer in one pane. Only constrain a
-        // viewfinder if the dock itself straddles an active vertical division.
-        if camera != nil, let fold = proxy.dockDivision, fold.height > fold.width {
+        guard let fold = proxy.dockDivision else { return margins }
+        // Stay inside one usable region even when the host spans the fold.
+        if fold.height > fold.width {
             let right = proxy.size.width - fold.maxX
-            if fold.minX >= right {
-                margins.trailing = proxy.size.width - fold.minX
+            let useLeft = fold.minX >= right
+            let width = proxy.size.width - max(fold.minX, right)
+            if useLeft == (direction == .leftToRight) {
+                margins.trailing = width
             } else {
-                margins.leading = fold.maxX
+                margins.leading = width
+            }
+        } else {
+            let height = proxy.size.height + proxy.safeAreaInsets.bottom
+            let below = height - fold.maxY
+            if below >= 192 || below >= fold.minY {
+                margins.top = fold.maxY
+            } else {
+                margins.bottom = height - fold.minY
             }
         }
         return margins
@@ -163,45 +210,25 @@ private struct Dock<Panel: View>: ViewModifier {
 
     private func update(_ current: Measurement) {
         if current.size != measurement?.size { measurement = nil }
-        // A resize invalidates the last measurement. The new keyboard can
-        // arrive while the camera is still underneath it during the handoff.
-        if current.overlap > 100 && (!presented || focused) { measurement = current }
+        if current.overlap > 100 && (!isPresented || focused) { measurement = current }
     }
 
     private func tray(height: CGFloat) -> some View {
-        Group {
-            if let request = camera {
-                CameraCard(request: request, back: {
-                    dismissPanel()
-                    isPresented = restorePanel
-                    focused = restoreTyping
-                    request.back()
-                }, choosePhoto: {
-                    dismissPanel()
-                    request.choosePhoto()
-                }, captured: { image in
-                    guard camera?.id == request.id, !returning else { return }
-                    dismissPanel()
-                    focused = restoreTyping
-                    request.onCapture(image)
-                }, handle: dragHandle(height: height))
-                .id(request.id)
-            } else {
-                panel
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: max(0, height - 12))
-        .background(Color(uiColor: .systemBackground))
-        .overlay(alignment: .top) {
-            if camera == nil { dragHandle(height: height) }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-        .shadow(color: .black.opacity(0.13), radius: 12, y: 2)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .allowsHitTesting(presented && !returning)
-        .accessibilityAction(.escape) { dismissPanel() }
+        panel
+            .frame(maxWidth: .infinity)
+            .frame(height: max(0, height - 12))
+            .background(Color(uiColor: .systemBackground))
+            .overlay(alignment: .top) { dragHandle(height: height) }
+            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+            .shadow(color: .black.opacity(0.13), radius: 12, y: 2)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .allowsHitTesting(isPresented && !returning)
+            .accessibilityAction(.escape) { dismissPanel() }
+    }
+
+    private func dismissFromHandle() {
+        if camera != nil { cancelCamera() } else { dismissPanel() }
     }
 
     private func dragHandle(height: CGFloat) -> some View {
@@ -221,14 +248,14 @@ private struct Dock<Panel: View>: ViewModifier {
                     .onEnded { value in
                         if value.translation.height > height * 0.3 ||
                             value.predictedEndTranslation.height > height * 0.6 {
-                            dismissPanel()
+                            dismissFromHandle()
                         }
                     }
             )
             .accessibilityElement()
             .accessibilityLabel(Text("Dismiss panel"))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { dismissPanel() }
+            .accessibilityAction { dismissFromHandle() }
     }
 }
 

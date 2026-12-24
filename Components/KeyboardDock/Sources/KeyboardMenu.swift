@@ -50,7 +50,7 @@ private struct MenuHost<Menu: View>: View {
             }, captured: { image in
                 standalone = nil
                 camera.onCapture(image)
-            }, handle: EmptyView())
+            }, handle: { _ in EmptyView() })
         }
     }
 }

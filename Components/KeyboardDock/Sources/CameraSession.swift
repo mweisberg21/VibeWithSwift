@@ -214,12 +214,12 @@ final class CameraFeed: @unchecked Sendable {
 
 struct CameraPreview: UIViewRepresentable {
     let feed: CameraFeed
-    let fitsFrame: Bool
+    let aspectChanged: (CGFloat) -> Void
     let focus: (CGPoint, CGPoint) -> Void
 
     func makeUIView(context: Context) -> Preview {
         let view = Preview()
-        view.preview.videoGravity = .resizeAspectFill
+        view.preview.videoGravity = .resizeAspect
         view.preview.session = feed.session
         feed.view = view
         view.focus = focus
@@ -229,7 +229,7 @@ struct CameraPreview: UIViewRepresentable {
 
     func updateUIView(_ view: Preview, context: Context) {
         view.focus = focus
-        view.preview.videoGravity = fitsFrame ? .resizeAspect : .resizeAspectFill
+        view.aspectChanged = aspectChanged
         view.setNeedsLayout()
     }
 
@@ -237,6 +237,8 @@ struct CameraPreview: UIViewRepresentable {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
         var preview: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
         var focus: ((CGPoint, CGPoint) -> Void)?
+        var aspectChanged: ((CGFloat) -> Void)?
+        private var reportedAspect: CGFloat?
         private var coordinator: AnyObject?
         private var observation: NSKeyValueObservation?
 
@@ -249,6 +251,7 @@ struct CameraPreview: UIViewRepresentable {
 
         override func layoutSubviews() {
             super.layoutSubviews()
+            defer { updateAspect() }
             if #available(iOS 17, *),
                let device = (preview.connection?.inputPorts.first?.input as? AVCaptureDeviceInput)?.device {
                 // A new lens has its own sensor orientation. The preview follows
@@ -276,8 +279,28 @@ struct CameraPreview: UIViewRepresentable {
             connection.videoOrientation = orientation
         }
 
+        // The preview layer accounts for the camera format and its applied
+        // rotation, which can differ from the shape of a split-screen pane.
+        private var picture: CGRect {
+            preview.layerRectConverted(fromMetadataOutputRect: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+
+        private func updateAspect() {
+            guard preview.connection?.isActive == true else { return }
+            let frame = picture
+            guard frame.width > 0, frame.height > 0 else { return }
+            let aspect = frame.width / frame.height
+            guard aspect.isFinite, abs(aspect - (reportedAspect ?? 0)) > 0.001 else { return }
+            reportedAspect = aspect
+            Task { @MainActor [weak self] in
+                guard self?.reportedAspect == aspect else { return }
+                self?.aspectChanged?(aspect)
+            }
+        }
+
         @objc func tapped(_ gesture: UITapGestureRecognizer) {
             let point = gesture.location(in: self)
+            guard picture.contains(point) else { return }
             focus?(point, preview.captureDevicePointConverted(fromLayerPoint: point))
         }
     }

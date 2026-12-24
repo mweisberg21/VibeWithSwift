@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-/// An attachment action that replaces the software keyboard with the camera.
+/// An attachment action that opens a floating camera over the composer.
 ///
 /// Place this inside `keyboardMenu(isPresented:content:)` on a screen with a
 /// keyboard dock. Without a dock, the camera appears in a system sheet. Add

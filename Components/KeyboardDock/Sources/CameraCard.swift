@@ -6,7 +6,7 @@ struct CameraCard<Handle: View>: View {
     let back: () -> Void
     let choosePhoto: () -> Void
     let captured: (UIImage) -> Void
-    let handle: Handle
+    let handle: (CGFloat) -> Handle
 
     @Environment(\.accessibilityReduceMotion) private var reduced
     private var camera: CameraSession { request.camera }
@@ -21,6 +21,7 @@ struct CameraCard<Handle: View>: View {
     @State private var command: Command?
     @State private var focusPoint: CGPoint?
     @State private var revealing = true
+    @State private var liveAspect: CGFloat?
     #if targetEnvironment(simulator)
     @State private var sampleIndex = 0
     private var sample: UIImage? {
@@ -38,80 +39,34 @@ struct CameraCard<Handle: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // In a shallow dock, use the full height for the fitted image.
-            // A frame around the letterboxed area would misrepresent the page.
-            let shortScan = scan && proxy.size.height < 224
-            let scanInset = scan ? min(shortScan ? 72 : 82, max(0, (proxy.size.width - 128) / 2)) : 0
-            let verticalInset: CGFloat = scan && !shortScan ? 12 : 0
-            ZStack {
-                Color(white: 0.12)
-                if sessionFailure != nil {
-                    fallback
-                } else {
-                    viewfinder
-                        .overlay { if scan && !shortScan { scanGuide } }
-                        .padding(.horizontal, scanInset)
-                        .padding(.vertical, verticalInset)
-                        .opacity(revealing || command == .flip || interrupted ? 0 : 1)
-                        .animation(reduced ? nil : .easeOut(duration: 0.24), value: revealing)
-                        .animation(reduced ? nil : .easeOut(duration: 0.18), value: command == .flip)
-                        .accessibilityHidden(true)
-                    if let focusPoint {
-                        RoundedRectangle(cornerRadius: 9)
-                            .stroke(.yellow, lineWidth: 1.3)
-                            .frame(width: 60, height: 60)
-                            .position(x: focusPoint.x + scanInset, y: focusPoint.y + verticalInset)
+            let size = cardSize(in: proxy.size)
+            let shape = RoundedRectangle(cornerRadius: min(52, min(size.width, size.height) / 6),
+                                         style: .continuous)
+            card(in: size)
+                .environment(\.colorScheme, .dark)
+                .frame(width: size.width, height: size.height)
+                .clipShape(shape)
+                .contentShape(shape)
+                .shadow(color: .black.opacity(0.16), radius: 16, y: 4)
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityIdentifier("KeyboardDock.Camera")
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .background(alignment: .bottom) {
+                    if size.width < proxy.size.width {
+                        // Soften the ends of the covered composer in wide panes.
+                        Rectangle()
+                            .fill(.background)
+                            .frame(height: min(160, size.height))
+                            .mask(LinearGradient(colors: [.clear, .black, .black],
+                                                 startPoint: .top, endPoint: .bottom))
+                            .padding(.horizontal, -12)
+                            .padding(.bottom, -12)
                             .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
-                    if interrupted {
-                        VStack {
-                            Text("Camera paused")
-                            Button("Choose Photo", action: choosePhoto)
-                                .padding(.horizontal, 16).frame(minHeight: 44).cameraGlass()
-                        }
-                    }
-                    #if targetEnvironment(simulator)
-                    if sample != nil {
-                        Text("Simulator")
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(.black.opacity(0.56), in: Capsule())
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                            .padding(18)
-                            .allowsHitTesting(false)
-                    }
-                    #endif
-                    if command == .capture {
-                        Color.white.opacity(reduced ? 0 : flash ? 0.85 : 0.25)
-                        ProgressView().tint(.white)
-                    }
-                    if let message = captureError {
-                        Text(message)
-                            .font(.subheadline.weight(.medium))
-                            .multilineTextAlignment(.center)
-                            .padding(10)
-                            .background(.black.opacity(0.75), in: Capsule())
-                            .allowsHitTesting(false)
-                            .task(id: message) {
-                                UIAccessibility.post(notification: .announcement, argument: message)
-                                do { try await Task.sleep(nanoseconds: 2_000_000_000) } catch { return }
-                                captureError = nil
-                            }
                     }
                 }
-                // The handle's 44-point drag target can extend behind the compact tools.
-                handle.frame(maxHeight: .infinity, alignment: .top)
-                controls(in: proxy.size)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .clipped()
-            // Aspect fill can draw a much taller image than the tray. Keep
-            // the whole composer tappable above the visible viewfinder.
-            .contentShape(Rectangle())
         }
-        .environment(\.colorScheme, .dark)
+        .padding(12)
         .foregroundStyle(.white)
         .buttonStyle(.plain)
         .task { await start() }
@@ -133,6 +88,88 @@ struct CameraCard<Handle: View>: View {
         .onDisappear { Task { await camera.stop() } }
     }
 
+    private func cardSize(in space: CGSize) -> CGSize {
+        // Start at the normal photo ratio until the preview reports the
+        // active lens and rotation. Keep room for three controls in short panes.
+        var aspect = liveAspect ?? (space.width > space.height ? 4.0 / 3 : 3.0 / 4)
+        #if targetEnvironment(simulator)
+        if let sample, sample.size.width > 0, sample.size.height > 0 {
+            aspect = sample.size.width / sample.size.height
+        }
+        #endif
+        let width = min(space.width, 640, max(224, space.height * aspect))
+        return CGSize(width: width, height: min(space.height, max(168, width / aspect)))
+    }
+
+    private func card(in size: CGSize) -> some View {
+        let compact = size.height < 224 || size.width < 276
+        let sideShutter = scan && size.width > size.height
+        let scanInset: CGFloat = sideShutter ? min(compact ? 72 : 82, max(0, (size.width - 128) / 2)) : 0
+        let verticalInset: CGFloat = sideShutter && !compact ? 12 : 0
+        return ZStack {
+            Color(white: 0.12)
+            if sessionFailure != nil {
+                fallback
+            } else {
+                viewfinder
+                    .overlay { if scan && !compact { scanGuide } }
+                    .padding(.horizontal, scanInset)
+                    .padding(.vertical, verticalInset)
+                    .opacity(revealing || command == .flip || interrupted ? 0 : 1)
+                    .animation(reduced ? nil : .easeOut(duration: 0.24), value: revealing)
+                    .animation(reduced ? nil : .easeOut(duration: 0.18), value: command == .flip)
+                    .accessibilityHidden(true)
+                if let focusPoint {
+                    RoundedRectangle(cornerRadius: 9)
+                        .stroke(.yellow, lineWidth: 1.3)
+                        .frame(width: 60, height: 60)
+                        .position(x: focusPoint.x + scanInset, y: focusPoint.y + verticalInset)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                if interrupted {
+                    VStack {
+                        Text("Camera paused")
+                        Button("Choose Photo", action: choosePhoto)
+                            .padding(.horizontal, 16).frame(minHeight: 44).cameraGlass()
+                    }
+                }
+                #if targetEnvironment(simulator)
+                if sample != nil && !(compact && options) {
+                    Text("Simulator")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(.black.opacity(0.56), in: Capsule())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .padding(18)
+                        .allowsHitTesting(false)
+                }
+                #endif
+                if command == .capture {
+                    Color.white.opacity(reduced ? 0 : flash ? 0.85 : 0.25)
+                    ProgressView().tint(.white)
+                }
+                if let message = captureError {
+                    Text(message)
+                        .font(.subheadline.weight(.medium))
+                        .multilineTextAlignment(.center)
+                        .padding(10)
+                        .background(.black.opacity(0.75), in: Capsule())
+                        .allowsHitTesting(false)
+                        .task(id: message) {
+                            UIAccessibility.post(notification: .announcement, argument: message)
+                            do { try await Task.sleep(nanoseconds: 2_000_000_000) } catch { return }
+                            captureError = nil
+                        }
+                }
+            }
+            // The handle's 44-point drag target can extend behind the compact tools.
+            handle(size.height).frame(maxHeight: .infinity, alignment: .top)
+            controls(in: size, compact: compact, sideShutter: sideShutter)
+        }
+    }
+
     private func stopCamera(_ failure: CameraSession.Failure = .unavailable) {
         sessionFailure = failure
         capabilities = nil
@@ -145,14 +182,14 @@ struct CameraCard<Handle: View>: View {
         if let sample {
             Color.clear.overlay {
                 Image(uiImage: sample)
-                    .resizable().aspectRatio(contentMode: scan ? .fit : .fill)
+                    .resizable().scaledToFit()
                     .id(sampleIndex)
             }
             .clipped()
             .allowsHitTesting(false)
         }
         #else
-        CameraPreview(feed: camera.feed, fitsFrame: scan) { location, point in
+        CameraPreview(feed: camera.feed, aspectChanged: { liveAspect = $0 }) { location, point in
             guard capabilities != nil, command == nil else { return }
             focusPoint = location
             Task { await camera.focus(at: point) }
@@ -183,8 +220,7 @@ struct CameraCard<Handle: View>: View {
         .padding(.bottom, 50)
     }
 
-    private func controls(in size: CGSize) -> some View {
-        let compact = size.height < 224 || size.width < 276
+    private func controls(in size: CGSize, compact: Bool, sideShutter: Bool) -> some View {
         let inset: CGFloat = compact ? 12 : size.height < 276 || scan ? 16 : 24
         let spacing: CGFloat = compact ? 4 : min(16, (size.height - 2 * inset - 4 * 44) / 3)
         return ZStack(alignment: .bottom) {
@@ -220,13 +256,13 @@ struct CameraCard<Handle: View>: View {
                     .disabled(command != nil || interrupted)
                 }
             }
-            if !scan && sessionFailure == nil {
+            if !sideShutter && sessionFailure == nil {
                 shutter.offset(y: 8)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .overlay(alignment: .leading) {
-            if scan && capabilities != nil {
+            if sideShutter && capabilities != nil {
                 // Leave 8 pt between the 64 pt shutter and the 44 pt Back button.
                 shutter.offset(x: -8, y: min(0, (size.height - 192) / 2))
             }
